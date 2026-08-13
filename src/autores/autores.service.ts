@@ -1,5 +1,5 @@
-import { Injectable } from '@nestjs/common';
-import { ResultSetHeader } from 'mysql2';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { CreateAutoresDto } from './dto/create-autores.dto';
 import { DatabaseService } from 'src/database/database.service';
 
@@ -31,5 +31,26 @@ export class AutoresService {
                 ano_nascimento
             }
         };
-    }
+    };
+
+    async listarTodos(){
+        const resultado = await this.databaseService.query(
+            'SELECT * FROM autores'
+        )
+        return resultado 
+    };
+   
+    async buscarPorId(id: number) {
+        const resultado = await this.databaseService.query(
+        'SELECT * FROM livro WHERE id = ?', [id]
+    ) as RowDataPacket[];
+
+    if (resultado.length === 0){
+        throw new NotFoundException(
+                'Livro não encontrado'
+            );
+    } 
+    return resultado[0]
+ }
+
 }
