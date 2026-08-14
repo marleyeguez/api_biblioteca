@@ -2,6 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { CreateAutoresDto } from './dto/create-autores.dto';
 import { DatabaseService } from 'src/database/database.service';
+import { updateLivroDto } from 'src/livros/dto/update-livro.dto';
+import { updateAutoresDto } from './dto/update-autores.dto';
 
 @Injectable()
 export class AutoresService {
@@ -42,7 +44,7 @@ export class AutoresService {
    
     async buscarPorId(id: number) {
         const resultado = await this.databaseService.query(
-        'SELECT * FROM livro WHERE id = ?', [id]
+        'SELECT * FROM autores WHERE id = ?', [id]
     ) as RowDataPacket[];
 
     if (resultado.length === 0){
@@ -53,4 +55,27 @@ export class AutoresService {
     return resultado[0]
  }
 
+ async atualizar (id: number, dados:updateAutoresDto){
+    await this.buscarPorId(id)
+
+    await this.databaseService.query(
+        'UPDATE autores SET nome = ?, nacionalidade = ?, ano_nascimento = ? WHERE id = ?',
+        [dados.nome, dados.nacionalidade, dados.ano_nascimento, id]
+    );
+    return {
+        mensagem: "Autor atualizado com sucesso"
+    };
+ }
+
+ async remover(id:number){
+    await this.buscarPorId(id)
+
+    await this.databaseService.query(
+        'DELETE FROM autores WHERE id = ?', [id]
+    );
+
+    return {
+        mensagem: "Autor removido com sucesso"
+    };
+ }
 }
